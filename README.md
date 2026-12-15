@@ -1,43 +1,36 @@
-# Roti Hub — Daily Food Ordering, Live Delivery Location & Admin Panel
+# Roti Hub — React Food Ordering, Live Delivery Location & Vercel Deployment
 
-A full-stack web application built with **HTML, CSS, JavaScript, React (Vite)** and a **secure Node.js + Express + SQLite API** for daily homemade Roti & Curry home delivery.
+A **React (Vite) + Vercel Serverless Auth** web application for daily homemade Roti & Curry home delivery — **zero database required**.
 
-## Key Features
+## Architecture
+- **Frontend (`src/`)**: Pure React + CSS3 + JavaScript (responsive across laptop, tablet, mobile, and small mobile). Menu items, orders, regular customers, and shop settings are managed dynamically via browser storage (`localStorage` seeded from `src/config/initial-data.json`) with JSON backup/restore.
+- **Serverless Auth (`api/auth.js`)**: Lightweight Vercel Serverless Function that verifies `ADMIN_USERNAME` and `ADMIN_PASSWORD` from `.env` (or Vercel Environment Variables) using constant-time comparison and signed `HttpOnly` cookies — keeping your Admin credentials completely hidden from the browser bundle.
 
-### Customer Ordering Website (`/`)
-- **Dynamic Daily Menu**: Displays items, categories, daily specials, stock counts, prices, and open/closed status directly from the backend database (nothing hardcoded in React).
-- **Daily Regular Customer Convenience**: Remembers last delivery details locally and provides a one-tap **Repeat Daily Order** button.
-- **Address & Live GPS Location for Delivery Boy**: Captures live browser GPS coordinates (`lat, lng` + accuracy) with Google Maps verification and a manual coordinate fallback.
-- **WhatsApp Order Confirmation**: Saves the order on the server, generates an itemized WhatsApp message with the customer's chosen items, total payable, address, and clickable **Google Maps Live Location link**, and redirects to WhatsApp.
-- **Live Order Status Tracker**: Customers can track their Order ID (`RH-YYYYMMDD-XXXX`) from Pending → Confirmed → Preparing → Out for Delivery → Delivered.
-
-### Owner Admin Panel (`/admin`)
-- **First-Time Secure Setup / Login**: No hardcoded admin passwords—on first launch, create your owner credentials via `/admin` (or `.env`), stored with `scrypt` salted password hashing and HMAC-SHA256 `HttpOnly` cookie sessions.
-- **Orders & Delivery Dispatch**: View live incoming orders, filter by status/search, update order statuses, **Call** or **WhatsApp** the client directly, and open the customer's **Live GPS Pin in Google Maps** for the delivery boy.
-- **Daily Menu Manager**: Toggle items Available/Unavailable daily with one click, highlight Today's Specials, set optional daily stock limits, add/edit/delete dishes and prices.
-- **Regular Customers Directory**: Automatically tracks repeat daily customers by phone with order counts, total spent, and last saved delivery address/map pin.
-- **Dynamic Shop Settings**: Update Shop Name, WhatsApp Number, Display Phone, Minimum Order Amount, Delivery Fee, Delivery Area, Opening Hours, Daily Notice, and Shop Open/Closed status—with zero code edits.
-
-## Running Locally
-
-1. Copy `.env.example` to `.env` and customize if desired:
-   ```bash
-   cp .env.example .env
+## Local Development
+1. Create a `.env` file (ignored by Git) by copying `.env.example`:
+   ```powershell
+   Copy-Item .env.example .env
    ```
-2. Install dependencies:
-   ```bash
+   Set your own `ADMIN_USERNAME` and `ADMIN_PASSWORD` inside `.env`.
+2. Install dependencies & run:
+   ```powershell
    npm install
-   ```
-3. Run development servers (API on `:4000` + Vite React on `:5173`):
-   ```bash
    npm run dev
    ```
-4. Or build and run as a single production server:
-   ```bash
-   npm run build
-   npm start
-   ```
-5. Run automated security & API tests:
-   ```bash
-   npm test
-   ```
+   - Customer website: `http://localhost:5173`
+   - Admin Panel: `http://localhost:5173/admin`
+
+## Deploying to Vercel
+1. Push your repository to GitHub.
+2. Import the repository in **Vercel** (Framework Preset: **Vite**).
+3. In **Project Settings → Environment Variables**, add:
+   - `ADMIN_USERNAME` (your admin ID)
+   - `ADMIN_PASSWORD` (your strong admin password)
+   - `SESSION_SECRET` (optional random 32+ character string)
+4. Click **Deploy** — [vercel.json](file:///d:/My%20Fronted%20Project/RotiHub/vercel.json) handles SPA routing (`/admin`), `/api/auth`, and security headers automatically.
+
+## Tests & Build
+```powershell
+npm test
+npm run build
+```

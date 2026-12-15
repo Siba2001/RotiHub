@@ -4,6 +4,7 @@ import {
   Bike,
   CheckCircle2,
   Clock,
+  Download,
   Edit3,
   KeyRound,
   LogOut,
@@ -16,6 +17,7 @@ import {
   Settings as SettingsIcon,
   Shield,
   Trash2,
+  Upload,
   Users,
   UtensilsCrossed,
   X,
@@ -63,10 +65,15 @@ const EMPTY_ITEM_FORM = {
 };
 
 export function AdminPage() {
-  const [authState, setAuthState] = useState({ loading: true, needsSetup: false, authenticated: false, user: null });
+  const [authState, setAuthState] = useState({
+    loading: true,
+    configured: true,
+    authenticated: false,
+    user: null,
+  });
   const [publicSettings, setPublicSettings] = useState({ shopName: 'Roti Hub', isShopOpen: true, currencySymbol: '₹' });
 
-  // Login / Setup form
+  // Login form
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [authError, setAuthError] = useState('');
@@ -94,9 +101,8 @@ export function AdminPage() {
   // Customers state
   const [customers, setCustomers] = useState([]);
 
-  // Settings & Password state
+  // Settings state
   const [settingsForm, setSettingsForm] = useState(null);
-  const [pwdForm, setPwdForm] = useState({ currentPassword: '', newPassword: '' });
 
   const checkAuth = useCallback(async () => {
     try {
@@ -104,7 +110,7 @@ export function AdminPage() {
       setPublicSettings(storefront.settings);
       setAuthState({ loading: false, ...auth });
     } catch {
-      setAuthState({ loading: false, needsSetup: false, authenticated: false, user: null });
+      setAuthState({ loading: false, configured: false, authenticated: false, user: null });
     }
   }, []);
 
@@ -161,11 +167,8 @@ export function AdminPage() {
     setAuthError('');
     setAuthSubmitting(true);
     try {
-      const result = authState.needsSetup
-        ? await api.setupAdmin({ username: username.trim(), password })
-        : await api.loginAdmin({ username: username.trim(), password });
-
-      setAuthState({ loading: false, needsSetup: false, authenticated: true, user: result.user });
+      const result = await api.loginAdmin({ username: username.trim(), password });
+      setAuthState({ loading: false, configured: true, authenticated: true, user: result.user });
       setPassword('');
     } catch (err) {
       setAuthError(err.message || 'Authentication failed.');
@@ -179,7 +182,7 @@ export function AdminPage() {
     try {
       await api.logoutAdmin();
       setShowLogoutConfirm(false);
-      setAuthState({ loading: false, needsSetup: false, authenticated: false, user: null });
+      setAuthState((prev) => ({ ...prev, loading: false, authenticated: false, user: null }));
     } catch (err) {
       setShowLogoutConfirm(false);
       setErrorMsg(err.message || 'Could not sign out.');
@@ -305,15 +308,30 @@ export function AdminPage() {
     }
   }
 
-  async function handleChangePassword(e) {
-    e.preventDefault();
-    setErrorMsg('');
+  function handleDownloadBackup() {
+    const data = api.exportBackup();
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `rotihub-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    notifySuccess('Backup JSON downloaded.');
+  }
+
+  async function handleImportBackup(e) {
+    const file = e.target.files?.[0];
+    if (!file) return;
     try {
-      await api.changeAdminPassword(pwdForm);
-      setPwdForm({ currentPassword: '', newPassword: '' });
-      notifySuccess('Admin password updated securely.');
+      const text = await file.text();
+      api.importBackup(JSON.parse(text));
+      await loadAllAdminData();
+      notifySuccess('Backup restored successfully.');
     } catch (err) {
-      setErrorMsg(err.message);
+      setErrorMsg(err.message || 'Could not restore backup file.');
+    } finally {
+      e.target.value = '';
     }
   }
 
@@ -344,16 +362,22 @@ export function AdminPage() {
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', marginBottom: '0.75rem' }}>
               <Shield size={26} color="var(--brand-maroon)" />
               <div>
-                <h2 style={{ fontSize: '1.4rem' }}>
-                  {authState.needsSetup ? 'First-Time Owner Setup' : 'Owner Admin Sign In'}
-                </h2>
+                <h2 style={{ fontSize: '1.4rem' }}>Owner Admin Sign In</h2>
                 <small style={{ color: 'var(--text-muted)' }}>
-                  {authState.needsSetup
-                    ? 'Create your secure owner username and password to manage daily items & orders.'
-                    : 'Sign in to update daily menu items, view orders & dispatch delivery.'}
+                  Sign in with your configured `.env` / Vercel Environment credentials.
                 </small>
               </div>
             </div>
+
+            {!authState.configured && (
+              <div className="alert alert-warning" style={{ marginBottom: '1rem' }}>
+                <AlertCircle size={17} style={{ flexShrink: 0, marginTop: 2 }} />
+                <span>
+                  Set <code>ADMIN_USERNAME</code> and <code>ADMIN_PASSWORD</code> in your local{' '}
+                  <code>.env</code> file (or Vercel Project Settings → Environment Variables) to sign in.
+                </span>
+              </div>
+            )}
 
             {authError && (
               <div className="alert alert-error" style={{ marginBottom: '1rem' }}>
@@ -365,42 +389,36 @@ export function AdminPage() {
             <form onSubmit={handleAuthSubmit} className="form-grid">
               <div>
                 <label className="field-label" htmlFor="admin-user">
-                  Username
+                  Admin ID (Username)
                 </label>
                 <input
                   id="admin-user"
                   type="text"
                   required
-                  minLength={3}
                   className="form-input"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
-                  placeholder="owner"
+                  placeholder="Enter ADMIN_USERNAME"
                   autoComplete="username"
                 />
               </div>
               <div>
                 <label className="field-label" htmlFor="admin-pass">
-                  Password {authState.needsSetup && '(min 8 characters)'}
+                  Password
                 </label>
                 <input
                   id="admin-pass"
                   type="password"
                   required
-                  minLength={8}
                   className="form-input"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
-                  autoComplete={authState.needsSetup ? 'new-password' : 'current-password'}
+                  autoComplete="current-password"
                 />
               </div>
               <button type="submit" className="btn btn-primary" disabled={authSubmitting}>
-                {authSubmitting
-                  ? 'Please wait...'
-                  : authState.needsSetup
-                  ? 'Create Admin Account & Enter'
-                  : 'Sign In to Admin Panel'}
+                {authSubmitting ? 'Verifying...' : 'Sign In to Admin Panel'}
               </button>
             </form>
           </div>
@@ -1092,38 +1110,34 @@ export function AdminPage() {
                   </div>
                 </form>
 
-                <form onSubmit={handleChangePassword} className="panel-card form-grid" style={{ maxWidth: '520px' }}>
+                <div className="panel-card form-grid">
                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                     <KeyRound size={20} color="var(--brand-maroon)" />
-                    <h3>Change Owner Password</h3>
+                    <h3>Security &amp; Data Backup</h3>
                   </div>
-                  <div>
-                    <label className="field-label">Current Password</label>
-                    <input
-                      type="password"
-                      required
-                      className="form-input"
-                      value={pwdForm.currentPassword}
-                      onChange={(e) => setPwdForm({ ...pwdForm, currentPassword: e.target.value })}
-                    />
-                  </div>
-                  <div>
-                    <label className="field-label">New Password (min 8 characters)</label>
-                    <input
-                      type="password"
-                      required
-                      minLength={8}
-                      className="form-input"
-                      value={pwdForm.newPassword}
-                      onChange={(e) => setPwdForm({ ...pwdForm, newPassword: e.target.value })}
-                    />
-                  </div>
-                  <div>
-                    <button type="submit" className="btn btn-outline">
-                      Update Password
+                  <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--text-secondary)' }}>
+                    Admin sign-in is verified securely on the server via <code>/api/auth</code> using{' '}
+                    <code>ADMIN_USERNAME</code> and <code>ADMIN_PASSWORD</code> environment variables (never
+                    bundled into client JavaScript). Update them anytime in your <code>.env</code> file or
+                    Vercel Environment Variables.
+                  </p>
+                  <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
+                    <button type="button" className="btn btn-outline" onClick={handleDownloadBackup}>
+                      <Download size={15} />
+                      Download JSON Backup
                     </button>
+                    <label className="btn btn-outline" style={{ cursor: 'pointer' }}>
+                      <Upload size={15} />
+                      Restore Backup
+                      <input
+                        type="file"
+                        accept="application/json"
+                        hidden
+                        onChange={handleImportBackup}
+                      />
+                    </label>
                   </div>
-                </form>
+                </div>
               </div>
             )}
           </>

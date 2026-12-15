@@ -1,4 +1,6 @@
-async function request(url, options = {}) {
+import { storeService } from './storage';
+
+async function authRequest(url, options = {}) {
   const response = await fetch(url, {
     credentials: 'include',
     headers: {
@@ -18,7 +20,6 @@ async function request(url, options = {}) {
     const message = payload?.error || `Request failed (${response.status})`;
     const error = new Error(message);
     error.status = response.status;
-    error.payload = payload;
     throw error;
   }
 
@@ -26,90 +27,69 @@ async function request(url, options = {}) {
 }
 
 export const api = {
-  // Public storefront
-  getStorefront() {
-    return request('/api/storefront');
+  // Public storefront (client-side store, zero database)
+  async getStorefront() {
+    return storeService.getStorefront();
   },
-  submitOrder(orderPayload) {
-    return request('/api/orders', {
-      method: 'POST',
-      body: JSON.stringify(orderPayload),
-    });
+  async submitOrder(orderPayload) {
+    return storeService.createOrder(orderPayload);
   },
-  getOrderStatus(orderCode) {
-    return request(`/api/orders/${encodeURIComponent(orderCode)}/status`);
+  async getOrderStatus(orderCode) {
+    return storeService.getOrderStatus(orderCode);
   },
 
-  // Admin authentication
+  // Admin authentication (Vercel Serverless /api/auth using .env credentials)
   getAdminAuthStatus() {
-    return request('/api/admin/auth/status');
-  },
-  setupAdmin(credentials) {
-    return request('/api/admin/auth/setup', {
-      method: 'POST',
-      body: JSON.stringify(credentials),
-    });
+    return authRequest('/api/auth', { method: 'GET' });
   },
   loginAdmin(credentials) {
-    return request('/api/admin/auth/login', {
+    return authRequest('/api/auth', {
       method: 'POST',
-      body: JSON.stringify(credentials),
+      body: JSON.stringify({ action: 'login', ...credentials }),
     });
   },
   logoutAdmin() {
-    return request('/api/admin/auth/logout', { method: 'POST' });
-  },
-  changeAdminPassword(data) {
-    return request('/api/admin/auth/change-password', {
+    return authRequest('/api/auth', {
       method: 'POST',
-      body: JSON.stringify(data),
+      body: JSON.stringify({ action: 'logout' }),
     });
   },
 
   // Admin operations
-  getAdminOrders(params = {}) {
-    const query = new URLSearchParams();
-    if (params.status) query.set('status', params.status);
-    if (params.search) query.set('search', params.search);
-    const qs = query.toString();
-    return request(`/api/admin/orders${qs ? `?${qs}` : ''}`);
+  async getAdminOrders(params = {}) {
+    return {
+      orders: storeService.listOrders(params),
+      stats: storeService.getOrderStats(),
+    };
   },
-  updateOrderStatus(orderId, status) {
-    return request(`/api/admin/orders/${orderId}/status`, {
-      method: 'PATCH',
-      body: JSON.stringify({ status }),
-    });
+  async updateOrderStatus(orderId, status) {
+    return { order: storeService.updateOrderStatus(orderId, status) };
   },
-  getAdminMenu() {
-    return request('/api/admin/menu');
+  async getAdminMenu() {
+    return { menuItems: storeService.listMenuItems() };
   },
-  createMenuItem(item) {
-    return request('/api/admin/menu', {
-      method: 'POST',
-      body: JSON.stringify(item),
-    });
+  async createMenuItem(item) {
+    return { item: storeService.createMenuItem(item) };
   },
-  updateMenuItem(id, patch) {
-    return request(`/api/admin/menu/${id}`, {
-      method: 'PATCH',
-      body: JSON.stringify(patch),
-    });
+  async updateMenuItem(id, patch) {
+    return { item: storeService.updateMenuItem(id, patch) };
   },
-  deleteMenuItem(id) {
-    return request(`/api/admin/menu/${id}`, {
-      method: 'DELETE',
-    });
+  async deleteMenuItem(id) {
+    return storeService.deleteMenuItem(id);
   },
-  getRegularCustomers() {
-    return request('/api/admin/customers');
+  async getRegularCustomers() {
+    return { customers: storeService.listRegularCustomers() };
   },
-  getSettings() {
-    return request('/api/admin/settings');
+  async getSettings() {
+    return { settings: storeService.getSettings() };
   },
-  updateSettings(settings) {
-    return request('/api/admin/settings', {
-      method: 'PUT',
-      body: JSON.stringify(settings),
-    });
+  async updateSettings(settings) {
+    return { settings: storeService.updateSettings(settings) };
+  },
+  exportBackup() {
+    return storeService.exportBackup();
+  },
+  importBackup(data) {
+    return storeService.importBackup(data);
   },
 };
