@@ -1,0 +1,43 @@
+:root {
+  /* Banner-inspired warm culinary palette */
+  --brand-maroon: #7a1118;
+  --brand-maroon-dark: #54090e;
+  --brand-maroon-soft: #9c1b24;
+  --brand-gold: #f6b800;
+  --brand-gold-bright: #ffd43b;
+  --brand-gold-soft: #fff2c2;
+  --brand-cream: #fffaf0;
+  --brand-surface: #ffffff;
+  --brand-surface-alt: #fdf3df;
+
+  --whatsapp-green: #1da851;
+  --whatsapp-green-dark: #15803d;
+
+  --text-primary: #24130f;
+  --text-secondary: #5c433c;
+  --text-muted: #8a6f67;
+
+  --border-warm: #ebd9be;
+  --border-strong: #d4b88c;
+
+  --success-bg: #e9f9ef;
+  --success-text: #146c37;
+  --warning-bg: #fff5db;
+  --warning-text: #8f5b00;
+  --danger-bg: #fdecec;
+  --danger-text: #b42318;
+  --info-bg: #eaf3ff;
+  --info-text: #1849a9;
+
+  --shadow-sm: 0 2px 8px rgba(84, 9, 14, 0.06);
+  --shadow-md: 0 8px 24px rgba(84, 9, 14, 0.1);
+  --shadow-lg: 0 18px 44px rgba(54, 6, 9, 0.18);
+
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 22px;
+  --radius-pill: 999px;
+
+  --font-display: 'Baloo 2', system-ui, -apple-system, sans-serif;
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+}

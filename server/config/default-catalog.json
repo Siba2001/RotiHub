@@ -1,0 +1,90 @@
+[
+  {
+    "name": "Roti",
+    "category": "Breads",
+    "description": "Soft, fresh whole-wheat tawa roti made hot to order.",
+    "price": 10,
+    "unit": "piece",
+    "illustration_key": "roti",
+    "is_available": true,
+    "is_daily_special": true,
+    "sort_order": 1
+  },
+  {
+    "name": "Parata",
+    "category": "Breads",
+    "description": "Golden flaky layered tawa parata lightly brushed with butter.",
+    "price": 20,
+    "unit": "piece",
+    "illustration_key": "parata",
+    "is_available": true,
+    "is_daily_special": false,
+    "sort_order": 2
+  },
+  {
+    "name": "Alu Parata",
+    "category": "Breads",
+    "description": "Hearty parata stuffed with spiced mashed potatoes and fresh herbs.",
+    "price": 35,
+    "unit": "piece",
+    "illustration_key": "alu-parata",
+    "is_available": true,
+    "is_daily_special": true,
+    "sort_order": 3
+  },
+  {
+    "name": "Dalma",
+    "category": "Curries",
+    "description": "Authentic homemade lentil curry slow-cooked with seasonal vegetables and roasted cumin.",
+    "price": 50,
+    "unit": "bowl",
+    "illustration_key": "dalma",
+    "is_available": true,
+    "is_daily_special": true,
+    "sort_order": 4
+  },
+  {
+    "name": "Tadka",
+    "category": "Curries",
+    "description": "Rich yellow dal tempered with garlic, dried red chilli, and aromatic spices.",
+    "price": 60,
+    "unit": "bowl",
+    "illustration_key": "tadka",
+    "is_available": true,
+    "is_daily_special": false,
+    "sort_order": 5
+  },
+  {
+    "name": "Chana Masala",
+    "category": "Curries",
+    "description": "Tender chickpeas simmered in a tangy onion-tomato homestyle gravy.",
+    "price": 70,
+    "unit": "bowl",
+    "illustration_key": "chana-masala",
+    "is_available": true,
+    "is_daily_special": false,
+    "sort_order": 6
+  },
+  {
+    "name": "Paneer",
+    "category": "Curries",
+    "description": "Soft fresh paneer cubes in a creamy, mildly spiced tomato-cashew gravy.",
+    "price": 90,
+    "unit": "bowl",
+    "illustration_key": "paneer",
+    "is_available": true,
+    "is_daily_special": true,
+    "sort_order": 7
+  },
+  {
+    "name": "Daily Roti Meal Combo",
+    "category": "Combos",
+    "description": "4 Hot Rotis + 1 Dalma + 1 Tadka — ideal for regular daily dinner.",
+    "price": 120,
+    "unit": "combo",
+    "illustration_key": "combo",
+    "is_available": true,
+    "is_daily_special": true,
+    "sort_order": 8
+  }
+]
