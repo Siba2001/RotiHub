@@ -3,6 +3,10 @@ export function BrandEmblem({ size = 44 }) {
     <svg width={size} height={size} viewBox="0 0 64 64" fill="none" aria-hidden="true">
       <circle cx="32" cy="32" r="30" fill="#FFD43B" stroke="#FFFFFF" strokeWidth="2.5" />
       <circle cx="32" cy="32" r="26" fill="#7A1118" />
+      {/* Golden Wheat Accent */}
+      <path d="M13 38C12 31 14 25 18 20" stroke="#FFD43B" strokeWidth="1.7" strokeLinecap="round" />
+      <ellipse cx="13.8" cy="31" rx="2.2" ry="1.2" transform="rotate(-35 13.8 31)" fill="#FFD43B" />
+      <ellipse cx="15.8" cy="25.5" rx="2.2" ry="1.2" transform="rotate(-35 15.8 25.5)" fill="#FFD43B" />
       {/* Chef Hat */}
       <path
         d="M21 29C18 29 16 26.5 16 23.5C16 20.5 18.5 18 21.5 18C22.4 15 26 13 32 13C38 13 41.6 15 42.5 18C45.5 18 48 20.5 48 23.5C48 26.5 46 29 43 29V34H21V29Z"

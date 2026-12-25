@@ -822,6 +822,15 @@ img {
   box-shadow: var(--shadow-sm);
 }
 
+button.stat-card {
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+button.stat-card:hover {
+  border-color: var(--brand-maroon);
+  transform: translateY(-1px);
+}
+
 .stat-label {
   font-size: 0.82rem;
   color: var(--text-muted);

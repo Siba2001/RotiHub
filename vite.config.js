@@ -1,10 +1,20 @@
 import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 import authHandler from './api/auth.js';
+import storefrontHandler from './api/storefront.js';
+import ordersHandler from './api/orders.js';
+import adminHandler from './api/admin.js';
 
-function localVercelAuthPlugin() {
+function localVercelApiPlugin() {
+  const routes = new Map([
+    ['/api/auth', authHandler],
+    ['/api/storefront', storefrontHandler],
+    ['/api/orders', ordersHandler],
+    ['/api/admin', adminHandler],
+  ]);
+
   return {
-    name: 'local-vercel-auth-api',
+    name: 'local-vercel-api',
     configureServer(server) {
       const env = loadEnv(server.config.mode, process.cwd(), '');
       for (const [key, val] of Object.entries(env)) {
@@ -13,9 +23,12 @@ function localVercelAuthPlugin() {
         }
       }
 
-      server.middlewares.use('/api/auth', async (req, res, next) => {
+      server.middlewares.use(async (req, res, next) => {
+        const pathname = (req.url || '').split('?')[0];
+        const handler = routes.get(pathname);
+        if (!handler) return next();
         try {
-          await authHandler(req, res);
+          await handler(req, res);
         } catch (err) {
           next(err);
         }
@@ -25,7 +38,7 @@ function localVercelAuthPlugin() {
 }
 
 export default defineConfig({
-  plugins: [react(), localVercelAuthPlugin()],
+  plugins: [react(), localVercelApiPlugin()],
   build: {
     outDir: 'dist',
     emptyOutDir: true,

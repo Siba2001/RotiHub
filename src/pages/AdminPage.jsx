@@ -17,7 +17,6 @@ import {
   Settings as SettingsIcon,
   Shield,
   Trash2,
-  Upload,
   Users,
   UtensilsCrossed,
   X,
@@ -27,6 +26,8 @@ import {
   buildCustomerWhatsAppLink,
   formatMoney,
   formatOrderStatus,
+  getLocalDateKey,
+  getTodayAndYesterdayKeys,
 } from '../utils/format';
 import { Navbar } from '../components/Navbar';
 import { AdminOrderCard } from '../components/AdminOrderCard';
@@ -88,9 +89,18 @@ export function AdminPage() {
 
   // Orders state
   const [orders, setOrders] = useState([]);
-  const [stats, setStats] = useState({ todayOrders: 0, pendingOrders: 0, activeOrders: 0, todayRevenue: 0 });
+  const [stats, setStats] = useState({
+    todayOrders: 0,
+    pendingOrders: 0,
+    activeOrders: 0,
+    todayRevenue: 0,
+    todayDeliveries: 0,
+    yesterdayDeliveries: 0,
+    yesterdayDeliveredRevenue: 0,
+  });
   const [orderSearch, setOrderSearch] = useState('');
   const [deliveryFilter, setDeliveryFilter] = useState('all');
+  const [deliveryDateFilter, setDeliveryDateFilter] = useState('all');
 
   // Menu state
   const [menuItems, setMenuItems] = useState([]);
@@ -126,18 +136,13 @@ export function AdminPage() {
 
   const loadAllAdminData = useCallback(async () => {
     try {
-      const [ordersData, menuData, customersData, settingsData] = await Promise.all([
-        api.getAdminOrders({ status: 'all', search: orderSearch }),
-        api.getAdminMenu(),
-        api.getRegularCustomers(),
-        api.getSettings(),
-      ]);
-      setOrders(ordersData.orders);
-      setStats(ordersData.stats);
-      setMenuItems(menuData.menuItems);
-      setCustomers(customersData.customers);
-      setSettingsForm(settingsData.settings);
-      setPublicSettings(settingsData.settings);
+      const data = await api.getAdminDashboard({ status: 'all', search: orderSearch });
+      setOrders(data.orders);
+      setStats(data.stats);
+      setMenuItems(data.menuItems);
+      setCustomers(data.customers);
+      setSettingsForm(data.settings);
+      setPublicSettings(data.settings);
     } catch (err) {
       if (err.status === 401) {
         setAuthState((prev) => ({ ...prev, authenticated: false, user: null }));
@@ -308,30 +313,19 @@ export function AdminPage() {
     }
   }
 
-  function handleDownloadBackup() {
-    const data = api.exportBackup();
-    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `rotihub-backup-${new Date().toISOString().slice(0, 10)}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
-    notifySuccess('Backup JSON downloaded.');
-  }
-
-  async function handleImportBackup(e) {
-    const file = e.target.files?.[0];
-    if (!file) return;
+  async function handleDownloadBackup() {
     try {
-      const text = await file.text();
-      api.importBackup(JSON.parse(text));
-      await loadAllAdminData();
-      notifySuccess('Backup restored successfully.');
+      const data = await api.exportBackup();
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `rotihub-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      notifySuccess('Turso database backup JSON downloaded.');
     } catch (err) {
-      setErrorMsg(err.message || 'Could not restore backup file.');
-    } finally {
-      e.target.value = '';
+      setErrorMsg(err.message || 'Could not export backup.');
     }
   }
 
@@ -342,9 +336,19 @@ export function AdminPage() {
   const preparingOrders = orders.filter((o) => o.status === 'confirmed' || o.status === 'preparing');
   const pendingSectionCount = newPendingOrders.length + preparingOrders.length;
 
-  const outForDeliveryOrders = orders.filter((o) => o.status === 'out_for_delivery');
+  const { todayKey, yesterdayKey } = getTodayAndYesterdayKeys();
+
+  function matchesDeliveryDate(order) {
+    if (deliveryDateFilter === 'all') return true;
+    const key = getLocalDateKey(order.updatedAt || order.createdAt);
+    return deliveryDateFilter === 'today' ? key === todayKey : key === yesterdayKey;
+  }
+
+  const outForDeliveryOrders = orders.filter(
+    (o) => o.status === 'out_for_delivery' && matchesDeliveryDate(o)
+  );
   const completedDeliveryOrders = orders.filter(
-    (o) => o.status === 'delivered' || o.status === 'cancelled'
+    (o) => (o.status === 'delivered' || o.status === 'cancelled') && matchesDeliveryDate(o)
   );
   const deliverySectionCount = outForDeliveryOrders.length + completedDeliveryOrders.length;
 
@@ -364,7 +368,7 @@ export function AdminPage() {
               <div>
                 <h2 style={{ fontSize: '1.4rem' }}>Owner Admin Sign In</h2>
                 <small style={{ color: 'var(--text-muted)' }}>
-                  Sign in with your configured `.env` / Vercel Environment credentials.
+                  Sign in with your configured <code>.env</code> / Vercel Environment credentials.
                 </small>
               </div>
             </div>
@@ -483,6 +487,23 @@ export function AdminPage() {
                 <div className="stat-label">Active Deliveries</div>
                 <div className="stat-value">{stats.activeOrders}</div>
               </div>
+              <button
+                type="button"
+                className="stat-card"
+                style={{ textAlign: 'left', cursor: 'pointer' }}
+                onClick={() => {
+                  setActiveTab('delivery');
+                  setDeliveryFilter('delivered');
+                  setDeliveryDateFilter('yesterday');
+                }}
+                title="View yesterday's delivered orders"
+              >
+                <div className="stat-label">Yesterday&apos;s Deliveries</div>
+                <div className="stat-value">{stats.yesterdayDeliveries || 0}</div>
+                <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: 2 }}>
+                  Delivered: {formatMoney(stats.yesterdayDeliveredRevenue || 0, currency)} • View list →
+                </div>
+              </button>
               <div className="stat-card">
                 <div className="stat-label">Today&apos;s Revenue</div>
                 <div className="stat-value">{formatMoney(stats.todayRevenue, currency)}</div>
@@ -617,6 +638,17 @@ export function AdminPage() {
                       <option value="out_for_delivery">Out for Delivery Only</option>
                       <option value="delivered">Delivered Only</option>
                       <option value="cancelled">Cancelled Only</option>
+                    </select>
+                    <select
+                      className="form-select"
+                      style={{ maxWidth: '180px' }}
+                      value={deliveryDateFilter}
+                      onChange={(e) => setDeliveryDateFilter(e.target.value)}
+                      aria-label="Filter delivery orders by date"
+                    >
+                      <option value="all">All Dates</option>
+                      <option value="today">Today</option>
+                      <option value="yesterday">Yesterday</option>
                     </select>
                     <input
                       type="search"
@@ -1113,29 +1145,20 @@ export function AdminPage() {
                 <div className="panel-card form-grid">
                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                     <KeyRound size={20} color="var(--brand-maroon)" />
-                    <h3>Security &amp; Data Backup</h3>
+                    <h3>Security &amp; Turso Cloud Backup</h3>
                   </div>
                   <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--text-secondary)' }}>
-                    Admin sign-in is verified securely on the server via <code>/api/auth</code> using{' '}
-                    <code>ADMIN_USERNAME</code> and <code>ADMIN_PASSWORD</code> environment variables (never
-                    bundled into client JavaScript). Update them anytime in your <code>.env</code> file or
-                    Vercel Environment Variables.
+                    Admin sign-in is verified on the server via <code>/api/auth</code> using{' '}
+                    <code>ADMIN_USERNAME</code> and <code>ADMIN_PASSWORD</code> environment variables. All menu
+                    items, orders, and yesterday&apos;s deliveries are stored in your{' '}
+                    <strong>Turso Cloud SQLite</strong> database (<code>TURSO_DATABASE_URL</code>) so every
+                    customer phone and admin device stays synced.
                   </p>
                   <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
                     <button type="button" className="btn btn-outline" onClick={handleDownloadBackup}>
                       <Download size={15} />
-                      Download JSON Backup
+                      Export Database JSON Backup
                     </button>
-                    <label className="btn btn-outline" style={{ cursor: 'pointer' }}>
-                      <Upload size={15} />
-                      Restore Backup
-                      <input
-                        type="file"
-                        accept="application/json"
-                        hidden
-                        onChange={handleImportBackup}
-                      />
-                    </label>
                   </div>
                 </div>
               </div>

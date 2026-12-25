@@ -13,6 +13,7 @@ import {
 import { api } from '../services/api';
 import { formatMoney } from '../utils/format';
 import { Navbar } from '../components/Navbar';
+import { BrandEmblem } from '../components/FoodIllustration';
 import { MenuCard } from '../components/MenuCard';
 import { CartDrawer } from '../components/CartDrawer';
 import { CheckoutModal } from '../components/CheckoutModal';
@@ -244,11 +245,14 @@ export function StorefrontPage() {
 
           <div className="hero-card">
             <div className="hero-card-header">
-              <div>
-                <h2 style={{ fontSize: '1.25rem', color: 'var(--brand-maroon)' }}>Easy 3-Step Home Order</h2>
-                <small style={{ color: 'var(--text-muted)' }}>Fast WhatsApp Confirmation &amp; GPS Delivery</small>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
+                <BrandEmblem size={42} />
+                <div>
+                  <h2 style={{ fontSize: '1.25rem', color: 'var(--brand-maroon)' }}>Easy 3-Step Home Order</h2>
+                  <small style={{ color: 'var(--text-muted)' }}>Fast WhatsApp Confirmation &amp; GPS Delivery</small>
+                </div>
               </div>
-              <MapPin size={24} color="var(--brand-maroon)" />
+              <MapPin size={22} color="var(--brand-maroon)" />
             </div>
             <ol className="hero-step-list">
               <li>
@@ -375,9 +379,12 @@ export function StorefrontPage() {
       )}
 
       <footer className="footer">
-        <div className="container" style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '1rem' }}>
-          <div>
-            <strong>{settings.shopName}</strong> • {settings.deliveryArea} ({settings.freeDeliveryText})
+        <div className="container" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
+            <BrandEmblem size={32} />
+            <span>
+              <strong>{settings.shopName}</strong> • {settings.deliveryArea} ({settings.freeDeliveryText})
+            </span>
           </div>
           <div>
             Home Delivery Helpline: <strong>{settings.displayPhone}</strong>

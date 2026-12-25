@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 96" fill="none">
+  <!-- Banner-inspired pill shield -->
+  <rect x="4" y="8" width="252" height="80" rx="40" fill="#7A1118" stroke="#FFD43B" stroke-width="4" />
+  <!-- Emblem Circle -->
+  <circle cx="52" cy="48" r="28" fill="#FFD43B" stroke="#FFFFFF" stroke-width="2" />
+  <circle cx="52" cy="48" r="24" fill="#54090E" />
+  <!-- Chef Hat -->
+  <path
+    d="M42 45C39.5 45 38 43 38 40.5C38 38 40 36 42.5 36C43.3 33.2 46.5 31.5 52 31.5C57.5 31.5 60.7 33.2 61.5 36C64 36 66 38 66 40.5C66 43 64.5 45 62 45V49.5H42V45Z"
+    fill="#FFFBF2"
+    stroke="#F6B800"
+    stroke-width="1.4"
+  />
+  <!-- Stacked Rotis -->
+  <ellipse cx="52" cy="61" rx="13.5" ry="4.2" fill="#DDA755" stroke="#8F5B00" stroke-width="1.2" />
+  <ellipse cx="52" cy="57.5" rx="13" ry="4" fill="#F4C97E" stroke="#8F5B00" stroke-width="1.2" />
+  <circle cx="47.5" cy="57" r="1" fill="#9A5B13" />
+  <circle cx="54" cy="58" r="1" fill="#9A5B13" />
+  <!-- Brand Wordmark -->
+  <text x="92" y="54" font-family="'Baloo 2', 'Segoe UI', Arial, sans-serif" font-size="34" font-weight="800" fill="#FFFFFF">Roti</text>
+  <text x="159" y="54" font-family="'Baloo 2', 'Segoe UI', Arial, sans-serif" font-size="34" font-weight="800" fill="#FFD43B">Hub</text>
+  <text x="94" y="71" font-family="'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="11" font-weight="700" letter-spacing="1.2" fill="#FDEBD3">FRESH HOMEMADE DELIVERY</text>
+</svg>
