@@ -1211,6 +1211,7 @@ table.data-table th {
   from {
     opacity: 0;
   }
+
   to {
     opacity: 1;
   }
@@ -1221,6 +1222,7 @@ table.data-table th {
     opacity: 0;
     transform: translateY(22px) scale(0.92);
   }
+
   100% {
     opacity: 1;
     transform: translateY(0) scale(1);
@@ -1232,6 +1234,7 @@ table.data-table th {
     opacity: 0;
     transform: scale(0.55) rotate(-8deg);
   }
+
   100% {
     opacity: 1;
     transform: scale(1) rotate(0deg);
@@ -1243,6 +1246,7 @@ table.data-table th {
     opacity: 0;
     transform: translateY(20px);
   }
+
   100% {
     opacity: 1;
     transform: translateY(0);
@@ -1254,9 +1258,11 @@ table.data-table th {
     opacity: 0;
     transform: translateY(6px) scaleY(0.8);
   }
+
   50% {
     opacity: 0.9;
   }
+
   100% {
     opacity: 0;
     transform: translateY(-10px) scaleY(1.1);
@@ -1264,7 +1270,7 @@ table.data-table th {
 }
 
 /* Subtle page entrance */
-.hero-grid > div {
+.hero-grid>div {
   animation: welcomeRise 0.55s ease-out both;
 }
 
@@ -1273,9 +1279,10 @@ table.data-table th {
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   .welcome-backdrop,
   .welcome-modal,
-  .hero-grid > div,
+  .hero-grid>div,
   .menu-card {
     animation: none !important;
     transition: none !important;
