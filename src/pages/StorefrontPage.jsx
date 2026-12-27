@@ -7,6 +7,7 @@ import {
   RefreshCw,
   Search,
   ShoppingBag,
+  ShoppingCart,
   Sparkles,
   Utensils,
 } from 'lucide-react';
@@ -179,9 +180,6 @@ export function StorefrontPage() {
     <div>
       <Navbar
         settings={settings}
-        cartCount={cartCount}
-        cartSubtotal={cartSubtotal}
-        onOpenCart={() => setIsCartOpen(true)}
         onOpenTracker={() => setIsTrackerOpen(true)}
       />
 
@@ -358,25 +356,28 @@ export function StorefrontPage() {
         )}
       </main>
 
-      {/* Sticky Bottom Cart Bar */}
-      {cartCount > 0 && (
-        <div className="sticky-cart-bar">
-          <div>
-            <div style={{ fontWeight: 800, fontSize: '1rem' }}>
-              {cartCount} item{cartCount > 1 ? 's' : ''} • {formatMoney(cartSubtotal, currency)}
-            </div>
-            <div style={{ fontSize: '0.78rem', color: '#fdebd3' }}>
+      {/* Sticky Floating Cart Button (Bottom Right) */}
+      <button
+        type="button"
+        className={`floating-cart-btn ${cartCount > 0 ? 'has-items' : ''}`}
+        onClick={() => setIsCartOpen(true)}
+        aria-label={`Open cart with ${cartCount} items`}
+      >
+        <span className="floating-cart-icon">
+          <ShoppingCart size={20} />
+          <span className="floating-cart-badge">{cartCount}</span>
+        </span>
+        <span className="floating-cart-text">
+          <strong>{cartCount > 0 ? formatMoney(cartSubtotal, currency) : 'Cart'}</strong>
+          {cartCount > 0 && (
+            <small>
               {cartSubtotal < Number(settings.minOrderAmount || 0)
-                ? `Add ${formatMoney(Number(settings.minOrderAmount) - cartSubtotal, currency)} more for min. order`
-                : `${settings.freeDeliveryText} • Ready for WhatsApp checkout`}
-            </div>
-          </div>
-          <button type="button" className="btn btn-gold" onClick={() => setIsCartOpen(true)}>
-            <ShoppingBag size={16} />
-            View Order
-          </button>
-        </div>
-      )}
+                ? `Min ${formatMoney(settings.minOrderAmount, currency)}`
+                : 'Checkout →'}
+            </small>
+          )}
+        </span>
+      </button>
 
       <footer className="footer">
         <div className="container" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>

@@ -354,7 +354,7 @@ export function AdminPage() {
 
   return (
     <div>
-      <Navbar settings={publicSettings} cartCount={0} cartSubtotal={0} />
+      <Navbar settings={publicSettings} />
 
       <main className="container admin-shell">
         {authState.loading ? (

@@ -154,7 +154,7 @@ export function CheckoutModal({ isOpen, onClose, cartItems, settings, onOrderCre
                 minLength={2}
                 maxLength={80}
                 className="form-input"
-                placeholder="e.g., Rajesh Sahoo"
+                placeholder="Enter Your Name"
                 value={customerName}
                 onChange={(e) => setCustomerName(e.target.value)}
               />
@@ -238,9 +238,8 @@ export function CheckoutModal({ isOpen, onClose, cartItems, settings, onOrderCre
                   </div>
                   <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
                     {location
-                      ? `GPS: ${location.latitude.toFixed(5)}, ${location.longitude.toFixed(5)}${
-                          location.accuracy ? ` (±${Math.round(location.accuracy)}m)` : ''
-                        }`
+                      ? `GPS: ${location.latitude.toFixed(5)}, ${location.longitude.toFixed(5)}${location.accuracy ? ` (±${Math.round(location.accuracy)}m)` : ''
+                      }`
                       : 'Helps our delivery boy reach your doorstep faster with Google Maps.'}
                   </div>
                 </div>
