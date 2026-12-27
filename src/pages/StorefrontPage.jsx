@@ -15,6 +15,7 @@ import { api } from '../services/api';
 import { formatMoney } from '../utils/format';
 import { Navbar } from '../components/Navbar';
 import { BrandEmblem } from '../components/FoodIllustration';
+import { WelcomeSplash } from '../components/WelcomeSplash';
 import { MenuCard } from '../components/MenuCard';
 import { CartDrawer } from '../components/CartDrawer';
 import { CheckoutModal } from '../components/CheckoutModal';
@@ -178,6 +179,7 @@ export function StorefrontPage() {
 
   return (
     <div>
+      <WelcomeSplash settings={settings} />
       <Navbar
         settings={settings}
         onOpenTracker={() => setIsTrackerOpen(true)}
