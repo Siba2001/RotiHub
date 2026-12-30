@@ -6,6 +6,8 @@ import {
   Clock,
   Download,
   Edit3,
+  Eye,
+  EyeOff,
   KeyRound,
   LogOut,
   MapPin,
@@ -77,6 +79,7 @@ export function AdminPage() {
   // Login form
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [authError, setAuthError] = useState('');
   const [authSubmitting, setAuthSubmitting] = useState(false);
 
@@ -368,7 +371,7 @@ export function AdminPage() {
               <div>
                 <h2 style={{ fontSize: '1.4rem' }}>Owner Admin Sign In</h2>
                 <small style={{ color: 'var(--text-muted)' }}>
-                  Sign in with your configured <code>.env</code> / Vercel Environment credentials.
+                  Sign in to manage daily menu items, orders &amp; deliveries.
                 </small>
               </div>
             </div>
@@ -377,8 +380,7 @@ export function AdminPage() {
               <div className="alert alert-warning" style={{ marginBottom: '1rem' }}>
                 <AlertCircle size={17} style={{ flexShrink: 0, marginTop: 2 }} />
                 <span>
-                  Set <code>ADMIN_USERNAME</code> and <code>ADMIN_PASSWORD</code> in your local{' '}
-                  <code>.env</code> file (or Vercel Project Settings → Environment Variables) to sign in.
+                  Admin sign-in is currently unavailable. Please contact the site administrator.
                 </span>
               </div>
             )}
@@ -393,7 +395,7 @@ export function AdminPage() {
             <form onSubmit={handleAuthSubmit} className="form-grid">
               <div>
                 <label className="field-label" htmlFor="admin-user">
-                  Admin ID (Username)
+                  Username
                 </label>
                 <input
                   id="admin-user"
@@ -402,7 +404,7 @@ export function AdminPage() {
                   className="form-input"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
-                  placeholder="Enter ADMIN_USERNAME"
+                  placeholder="Enter your username"
                   autoComplete="username"
                 />
               </div>
@@ -410,19 +412,30 @@ export function AdminPage() {
                 <label className="field-label" htmlFor="admin-pass">
                   Password
                 </label>
-                <input
-                  id="admin-pass"
-                  type="password"
-                  required
-                  className="form-input"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••"
-                  autoComplete="current-password"
-                />
+                <div className="password-input-wrap">
+                  <input
+                    id="admin-pass"
+                    type={showPassword ? 'text' : 'password'}
+                    required
+                    className="form-input"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="Enter your password"
+                    autoComplete="current-password"
+                  />
+                  <button
+                    type="button"
+                    className="password-toggle-btn"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    title={showPassword ? 'Hide password' : 'Show password'}
+                  >
+                    {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                  </button>
+                </div>
               </div>
               <button type="submit" className="btn btn-primary" disabled={authSubmitting}>
-                {authSubmitting ? 'Verifying...' : 'Sign In to Admin Panel'}
+                {authSubmitting ? 'Signing In...' : 'Sign In to Admin Panel'}
               </button>
             </form>
           </div>
@@ -1145,19 +1158,16 @@ export function AdminPage() {
                 <div className="panel-card form-grid">
                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                     <KeyRound size={20} color="var(--brand-maroon)" />
-                    <h3>Security &amp; Turso Cloud Backup</h3>
+                    <h3>Store Data Backup</h3>
                   </div>
                   <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--text-secondary)' }}>
-                    Admin sign-in is verified on the server via <code>/api/auth</code> using{' '}
-                    <code>ADMIN_USERNAME</code> and <code>ADMIN_PASSWORD</code> environment variables. All menu
-                    items, orders, and yesterday&apos;s deliveries are stored in your{' '}
-                    <strong>Turso Cloud SQLite</strong> database (<code>TURSO_DATABASE_URL</code>) so every
-                    customer phone and admin device stays synced.
+                    Download a full JSON backup of your shop settings, daily menu items, and order
+                    history anytime for your records.
                   </p>
                   <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
                     <button type="button" className="btn btn-outline" onClick={handleDownloadBackup}>
                       <Download size={15} />
-                      Export Database JSON Backup
+                      Export JSON Backup
                     </button>
                   </div>
                 </div>

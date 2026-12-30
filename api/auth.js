@@ -52,8 +52,7 @@ export default async function handler(req, res) {
 
   if (!configured || !signingKey) {
     return sendJson(res, 503, {
-      error:
-        'Admin credentials are not configured. Set ADMIN_USERNAME and ADMIN_PASSWORD in your .env file (or Vercel Environment Variables).',
+      error: 'Admin sign-in is currently unavailable. Please contact the site administrator.',
     });
   }
 
