@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   AlertCircle,
+  ArrowLeft,
+  ArrowRight,
   Bike,
   CheckCircle2,
   Clock,
@@ -9,6 +12,7 @@ import {
   Eye,
   EyeOff,
   KeyRound,
+  Lock,
   LogOut,
   MapPin,
   MessageCircle,
@@ -17,8 +21,9 @@ import {
   RefreshCw,
   Save,
   Settings as SettingsIcon,
-  Shield,
+  ShieldCheck,
   Trash2,
+  User,
   Users,
   UtensilsCrossed,
   X,
@@ -32,6 +37,7 @@ import {
   getTodayAndYesterdayKeys,
 } from '../utils/format';
 import { Navbar } from '../components/Navbar';
+import { BrandEmblem } from '../components/FoodIllustration';
 import { AdminOrderCard } from '../components/AdminOrderCard';
 
 const ORDER_STATUSES = [
@@ -361,83 +367,142 @@ export function AdminPage() {
 
       <main className="container admin-shell">
         {authState.loading ? (
-          <div className="panel-card" style={{ textAlign: 'center', padding: '3rem' }}>
-            Checking admin session...
+          <div className="admin-auth-shell">
+            <div className="panel-card admin-loading-card">
+              <div className="admin-spinner" aria-hidden="true" />
+              <span>Loading Admin Portal...</span>
+            </div>
           </div>
         ) : !authState.authenticated ? (
-          <div className="panel-card" style={{ maxWidth: '440px', margin: '2rem auto', padding: '1.75rem' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', marginBottom: '0.75rem' }}>
-              <Shield size={26} color="var(--brand-maroon)" />
-              <div>
-                <h2 style={{ fontSize: '1.4rem' }}>Owner Admin Sign In</h2>
-                <small style={{ color: 'var(--text-muted)' }}>
-                  Sign in to manage daily menu items, orders &amp; deliveries.
-                </small>
-              </div>
-            </div>
+          <div className="admin-auth-shell">
+            <div className="admin-auth-card">
+              {/* Brand Showcase Side */}
+              <div className="admin-auth-brand">
+                <div className="admin-auth-brand-top">
+                  <div className="admin-auth-badge">
+                    <ShieldCheck size={14} />
+                    <span>Protected Owner Portal</span>
+                  </div>
 
-            {!authState.configured && (
-              <div className="alert alert-warning" style={{ marginBottom: '1rem' }}>
-                <AlertCircle size={17} style={{ flexShrink: 0, marginTop: 2 }} />
-                <span>
-                  Admin sign-in is currently unavailable. Please contact the site administrator.
-                </span>
-              </div>
-            )}
+                  <div className="admin-auth-logo-row">
+                    <BrandEmblem size={58} />
+                    <div>
+                      <h2>{publicSettings?.shopName || 'Roti Hub'}</h2>
+                      <p>Kitchen &amp; Delivery Control</p>
+                    </div>
+                  </div>
 
-            {authError && (
-              <div className="alert alert-error" style={{ marginBottom: '1rem' }}>
-                <AlertCircle size={17} />
-                <span>{authError}</span>
-              </div>
-            )}
+                  <p className="admin-auth-lead">
+                    Manage today&apos;s fresh roti &amp; curry orders, delivery routes, and daily
+                    menu availability from one place.
+                  </p>
+                </div>
 
-            <form onSubmit={handleAuthSubmit} className="form-grid">
-              <div>
-                <label className="field-label" htmlFor="admin-user">
-                  Username
-                </label>
-                <input
-                  id="admin-user"
-                  type="text"
-                  required
-                  className="form-input"
-                  value={username}
-                  onChange={(e) => setUsername(e.target.value)}
-                  placeholder="Enter your username"
-                  autoComplete="username"
-                />
+                <ul className="admin-auth-features">
+                  <li>
+                    <Clock size={16} />
+                    <span>Confirm incoming customer orders in seconds</span>
+                  </li>
+                  <li>
+                    <MapPin size={16} />
+                    <span>Dispatch delivery boy with live Google Maps pins</span>
+                  </li>
+                  <li>
+                    <UtensilsCrossed size={16} />
+                    <span>Update daily roti, curry prices &amp; availability</span>
+                  </li>
+                </ul>
               </div>
-              <div>
-                <label className="field-label" htmlFor="admin-pass">
-                  Password
-                </label>
-                <div className="password-input-wrap">
-                  <input
-                    id="admin-pass"
-                    type={showPassword ? 'text' : 'password'}
-                    required
-                    className="form-input"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="Enter your password"
-                    autoComplete="current-password"
-                  />
+
+              {/* Sign-In Form Side */}
+              <div className="admin-auth-form-pane">
+                <div className="admin-auth-form-head">
+                  <h1>Welcome Back</h1>
+                  <p>Sign in to manage daily menu items, orders &amp; deliveries.</p>
+                </div>
+
+                {!authState.configured && (
+                  <div className="alert alert-warning" style={{ marginBottom: '1rem' }}>
+                    <AlertCircle size={17} style={{ flexShrink: 0, marginTop: 2 }} />
+                    <span>
+                      Admin sign-in is currently unavailable. Please contact the site administrator.
+                    </span>
+                  </div>
+                )}
+
+                {authError && (
+                  <div className="alert alert-error" style={{ marginBottom: '1rem' }}>
+                    <AlertCircle size={17} style={{ flexShrink: 0, marginTop: 2 }} />
+                    <span>{authError}</span>
+                  </div>
+                )}
+
+                <form onSubmit={handleAuthSubmit} className="form-grid" style={{ marginTop: 0 }}>
+                  <div>
+                    <label className="field-label" htmlFor="admin-user">
+                      Username
+                    </label>
+                    <div className="input-icon-wrap">
+                      <User size={17} />
+                      <input
+                        id="admin-user"
+                        type="text"
+                        required
+                        className="form-input"
+                        value={username}
+                        onChange={(e) => setUsername(e.target.value)}
+                        placeholder="Enter your username"
+                        autoComplete="username"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="field-label" htmlFor="admin-pass">
+                      Password
+                    </label>
+                    <div className="password-input-wrap input-icon-wrap">
+                      <Lock size={17} />
+                      <input
+                        id="admin-pass"
+                        type={showPassword ? 'text' : 'password'}
+                        required
+                        className="form-input"
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        placeholder="Enter your password"
+                        autoComplete="current-password"
+                      />
+                      <button
+                        type="button"
+                        className="password-toggle-btn"
+                        onClick={() => setShowPassword((prev) => !prev)}
+                        aria-label={showPassword ? 'Hide password' : 'Show password'}
+                        title={showPassword ? 'Hide password' : 'Show password'}
+                      >
+                        {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                      </button>
+                    </div>
+                  </div>
+
                   <button
-                    type="button"
-                    className="password-toggle-btn"
-                    onClick={() => setShowPassword((prev) => !prev)}
-                    aria-label={showPassword ? 'Hide password' : 'Show password'}
-                    title={showPassword ? 'Hide password' : 'Show password'}
+                    type="submit"
+                    className="btn btn-primary admin-auth-submit"
+                    disabled={authSubmitting}
                   >
-                    {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                    <span>{authSubmitting ? 'Signing In...' : 'Sign In to Admin Panel'}</span>
+                    <ArrowRight size={17} />
                   </button>
+                </form>
+
+                <div className="admin-auth-footer">
+                  <Link to="/" className="admin-auth-back">
+                    <ArrowLeft size={15} />
+                    <span>Back to Customer Menu</span>
+                  </Link>
                 </div>
               </div>
-              <button type="submit" className="btn btn-primary" disabled={authSubmitting}>
-                {authSubmitting ? 'Signing In...' : 'Sign In to Admin Panel'}
-              </button>
-            </form>
+            </div>
           </div>
         ) : (
           <>

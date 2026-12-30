@@ -330,8 +330,17 @@ export function StorefrontPage() {
         </div>
 
         {loading ? (
-          <div className="panel-card" style={{ textAlign: 'center', padding: '3rem' }}>
-            Loading today&apos;s fresh menu...
+          <div className="menu-grid" aria-busy="true" aria-label="Loading today's menu">
+            {Array.from({ length: 4 }).map((_, idx) => (
+              <div key={idx} className="menu-card skeleton-card">
+                <div className="skeleton-media skeleton-shimmer" />
+                <div className="menu-card-body">
+                  <div className="skeleton-line skeleton-shimmer" style={{ width: '65%', height: '18px' }} />
+                  <div className="skeleton-line skeleton-shimmer" style={{ width: '90%', height: '13px', marginTop: '8px' }} />
+                  <div className="skeleton-line skeleton-shimmer" style={{ width: '45%', height: '30px', marginTop: '14px' }} />
+                </div>
+              </div>
+            ))}
           </div>
         ) : loadError ? (
           <div className="alert alert-error">

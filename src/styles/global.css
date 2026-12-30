@@ -154,6 +154,7 @@ img {
   background: var(--brand-maroon-dark);
   border-top: 1px solid rgba(255, 212, 59, 0.35);
   padding: 0.65rem 0 0.85rem;
+  animation: mobileDrawerSlide 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .mobile-nav-list {
@@ -187,6 +188,7 @@ img {
 .status-dot.open {
   background: #4ade80;
   box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.3);
+  animation: statusPulse 2.2s ease-in-out infinite;
 }
 
 .status-dot.closed {
@@ -417,8 +419,9 @@ img {
   padding-right: 2.75rem;
 }
 
-.password-toggle-btn {
+.password-input-wrap .password-toggle-btn {
   position: absolute;
+  left: auto;
   right: 0.45rem;
   width: 34px;
   height: 34px;
@@ -429,12 +432,201 @@ img {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  pointer-events: auto;
   transition: color 0.15s ease, background 0.15s ease;
 }
 
-.password-toggle-btn:hover {
+.password-input-wrap .password-toggle-btn svg {
+  position: static;
+  color: inherit;
+}
+
+.password-input-wrap .password-toggle-btn:hover {
   color: var(--brand-maroon);
   background: var(--brand-surface-alt);
+}
+
+/* Admin Sign-In Split UI */
+.admin-auth-shell {
+  min-height: calc(100vh - 180px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem 0 2rem;
+}
+
+.admin-auth-card {
+  width: min(880px, 100%);
+  display: grid;
+  grid-template-columns: 0.95fr 1.05fr;
+  background: #fff;
+  border-radius: var(--radius-lg);
+  border: 2px solid var(--brand-gold);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+  animation: adminAuthCardIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.admin-auth-brand {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 85% 15%, rgba(255, 212, 59, 0.24) 0%, transparent 50%),
+    linear-gradient(155deg, var(--brand-maroon-dark) 0%, var(--brand-maroon) 65%, #9b1a22 100%);
+  color: #fff;
+  padding: 2rem 1.85rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1.2rem;
+}
+
+.admin-auth-brand::after {
+  content: '';
+  position: absolute;
+  inset: -40%;
+  background: radial-gradient(circle, rgba(255, 212, 59, 0.14) 0%, transparent 60%);
+  animation: adminBrandGlow 5s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.admin-auth-brand-top {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 0.9rem;
+  padding-bottom: 1.05rem;
+  border-bottom: 1px dashed rgba(255, 212, 59, 0.35);
+}
+
+.admin-auth-lead {
+  margin: 0;
+  font-size: 0.86rem;
+  line-height: 1.48;
+  color: #fdebd3;
+}
+
+.admin-auth-badge {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  justify-self: start;
+  padding: 0.3rem 0.78rem;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 212, 59, 0.16);
+  border: 1px solid rgba(255, 212, 59, 0.45);
+  color: var(--brand-gold-bright);
+  font-size: 0.76rem;
+  font-weight: 700;
+  animation: welcomeRise 0.45s ease-out 0.1s both;
+}
+
+.admin-auth-logo-row {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  animation: welcomeRise 0.5s ease-out 0.18s both;
+}
+
+.admin-auth-logo-row svg {
+  animation: emblemPop 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) 0.15s both;
+}
+
+.admin-auth-logo-row h2 {
+  font-size: 1.65rem;
+  color: #fff;
+}
+
+.admin-auth-logo-row p {
+  margin: 2px 0 0;
+  font-size: 0.86rem;
+  color: #fdebd3;
+}
+
+.admin-auth-features {
+  position: relative;
+  z-index: 1;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 0.55rem;
+}
+
+.admin-auth-features li {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.55rem 0.75rem;
+  border-radius: var(--radius-sm);
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 212, 59, 0.22);
+  font-size: 0.85rem;
+  color: #fff5e6;
+  animation: adminSlideLeft 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.admin-auth-features li:nth-child(1) { animation-delay: 0.24s; }
+.admin-auth-features li:nth-child(2) { animation-delay: 0.34s; }
+.admin-auth-features li:nth-child(3) { animation-delay: 0.44s; }
+
+.admin-auth-features svg {
+  flex-shrink: 0;
+  color: var(--brand-gold-bright);
+}
+
+.admin-auth-form-pane {
+  padding: 2.2rem 2rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  animation: welcomeRise 0.5s ease-out 0.16s both;
+}
+
+.admin-auth-form-head {
+  margin-bottom: 1.25rem;
+}
+
+.admin-auth-form-head h1 {
+  font-size: 1.75rem;
+  color: var(--brand-maroon);
+}
+
+.admin-auth-form-head p {
+  margin: 0.25rem 0 0;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.admin-auth-submit {
+  width: 100%;
+  padding: 0.78rem 1rem;
+  margin-top: 0.25rem;
+}
+
+.admin-auth-footer {
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px dashed var(--border-warm);
+  display: flex;
+  justify-content: center;
+}
+
+.admin-auth-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--brand-maroon);
+}
+
+.admin-auth-back:hover {
+  text-decoration: underline;
 }
 
 .form-input,
@@ -1299,23 +1491,276 @@ table.data-table th {
   }
 }
 
-/* Subtle page entrance */
-.hero-grid>div {
-  animation: welcomeRise 0.55s ease-out both;
+/* Admin Login Page Animations */
+@keyframes adminAuthCardIn {
+  0% {
+    opacity: 0;
+    transform: translateY(24px) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes adminSlideLeft {
+  0% {
+    opacity: 0;
+    transform: translateX(-14px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes adminBrandGlow {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+    opacity: 0.75;
+  }
+  50% {
+    transform: translate(-12px, 10px) scale(1.08);
+    opacity: 1;
+  }
+}
+
+/* Global Smooth Transitions, Page Refresh & Micro-Animations */
+.brand-link svg {
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.brand-link:hover svg {
+  transform: rotate(-6deg) scale(1.06);
+}
+
+.hero-grid > div {
+  animation: welcomeRise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.hero-grid > div:nth-child(2) {
+  animation-delay: 0.12s;
+}
+
+.hero-step-list li {
+  animation: welcomeRise 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.hero-step-list li:nth-child(1) { animation-delay: 0.15s; }
+.hero-step-list li:nth-child(2) { animation-delay: 0.23s; }
+.hero-step-list li:nth-child(3) { animation-delay: 0.31s; }
+
+.highlight-chip:hover {
+  transform: translateY(-2px);
+  background: rgba(255, 255, 255, 0.2);
 }
 
 .menu-card {
-  animation: welcomeRise 0.45s ease-out both;
+  animation: welcomeRise 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.menu-card:nth-child(1) { animation-delay: 0.03s; }
+.menu-card:nth-child(2) { animation-delay: 0.06s; }
+.menu-card:nth-child(3) { animation-delay: 0.09s; }
+.menu-card:nth-child(4) { animation-delay: 0.12s; }
+.menu-card:nth-child(5) { animation-delay: 0.15s; }
+.menu-card:nth-child(6) { animation-delay: 0.18s; }
+.menu-card:nth-child(7) { animation-delay: 0.21s; }
+.menu-card:nth-child(8) { animation-delay: 0.24s; }
+.menu-card:nth-child(n+9) { animation-delay: 0.27s; }
+
+.floating-cart-btn {
+  animation: cartFloatIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.floating-cart-btn.has-items {
+  animation: cartFloatIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) both, cartRingPulse 2.4s ease-in-out infinite;
+}
+
+.stat-card {
+  animation: welcomeRise 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.stat-card:nth-child(1) { animation-delay: 0.03s; }
+.stat-card:nth-child(2) { animation-delay: 0.07s; }
+.stat-card:nth-child(3) { animation-delay: 0.11s; }
+.stat-card:nth-child(4) { animation-delay: 0.15s; }
+.stat-card:nth-child(5) { animation-delay: 0.19s; }
+
+.order-card,
+.panel-card {
+  animation: welcomeRise 0.34s ease-out both;
+}
+
+/* Smooth Loading Skeletons & Admin Spinner */
+.skeleton-card {
+  pointer-events: none;
+}
+
+.skeleton-media {
+  height: 164px;
+  width: 100%;
+  border-bottom: 1px solid var(--border-warm);
+}
+
+.skeleton-line {
+  border-radius: 6px;
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(90deg, #f6e9d3 25%, #fff6e6 50%, #f6e9d3 75%);
+  background-size: 200% 100%;
+  animation: skeletonShimmer 1.3s ease-in-out infinite;
+}
+
+.admin-loading-card {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1.25rem 1.75rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.admin-spinner {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 3px solid var(--border-warm);
+  border-top-color: var(--brand-maroon);
+  animation: spin 0.75s linear infinite;
+}
+
+.menu-card,
+.order-card,
+.stat-card,
+.highlight-chip,
+.tab-btn,
+.nav-pill,
+.btn,
+.floating-cart-btn {
+  transition:
+    transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.menu-card-media img,
+.menu-card-media svg {
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.menu-card:hover .menu-card-media img,
+.menu-card:hover .menu-card-media svg {
+  transform: scale(1.06);
+}
+
+.btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.btn:active:not(:disabled),
+.tab-btn:active,
+.nav-pill:active,
+.floating-cart-btn:active {
+  transform: scale(0.97);
+}
+
+.modal-backdrop,
+.drawer-backdrop {
+  animation: backdropFadeIn 0.22s ease both;
+}
+
+.modal-card {
+  animation: welcomeCardPop 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.drawer-panel {
+  animation: smoothDrawerSlide 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes statusPulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.28);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(74, 222, 128, 0.08);
+  }
+}
+
+@keyframes mobileDrawerSlide {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes smoothDrawerSlide {
+  from {
+    opacity: 0.7;
+    transform: translateX(100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes cartFloatIn {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes cartRingPulse {
+  0%,
+  100% {
+    box-shadow: var(--shadow-lg), 0 0 0 0 rgba(255, 212, 59, 0.45);
+  }
+  50% {
+    box-shadow: var(--shadow-lg), 0 0 0 8px rgba(255, 212, 59, 0);
+  }
+}
+
+@keyframes skeletonShimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 
-  .welcome-backdrop,
-  .welcome-modal,
-  .hero-grid>div,
-  .menu-card {
-    animation: none !important;
-    transition: none !important;
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }
 
@@ -1340,6 +1785,20 @@ table.data-table th {
   .hero-grid {
     grid-template-columns: 1fr;
     gap: 1.35rem;
+  }
+
+  .admin-auth-card {
+    grid-template-columns: 1fr;
+    max-width: 480px;
+  }
+
+  .admin-auth-brand {
+    padding: 1.4rem 1.35rem;
+    gap: 1rem;
+  }
+
+  .admin-auth-form-pane {
+    padding: 1.5rem 1.35rem;
   }
 
   .form-row-2 {
@@ -1397,6 +1856,24 @@ table.data-table th {
 
   .brand-sub {
     font-size: 0.7rem;
+  }
+
+  .admin-auth-shell {
+    min-height: auto;
+    padding: 0.25rem 0 1.5rem;
+  }
+
+  .admin-auth-features {
+    display: none;
+  }
+
+  .admin-auth-brand {
+    padding: 1.15rem 1.1rem;
+    gap: 0.75rem;
+  }
+
+  .admin-auth-form-pane {
+    padding: 1.25rem 1.1rem;
   }
 
   .hero {
